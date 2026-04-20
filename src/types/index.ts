@@ -1,7 +1,15 @@
-export type Topic = 'math' | 'science' | 'social' | 'tech';
+export type Topic = 'math' | 'science' | 'social' | 'tech' | 'geography' | 'english' | 'history';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type GameDifficulty = 'easy' | 'intermediate' | 'hard' | 'professional';
-export type GamePhase = 'topic-select' | 'difficulty-select' | 'playing' | 'won' | 'lost';
+export type GamePhase =
+  | 'topic-select'
+  | 'difficulty-select'
+  | 'multiplayer-setup'
+  | 'study-topic-select'
+  | 'study'
+  | 'playing'
+  | 'won'
+  | 'lost';
 
 export interface Block {
   id: string;
@@ -19,6 +27,7 @@ export interface Question {
   answer: string;
   acceptedAnswers: string[];
   hint: string;
+  explanation?: string;
 }
 
 export interface Level {
@@ -43,18 +52,47 @@ export interface ToastData {
   id: number;
 }
 
+export interface PowerUpState {
+  extraLife: boolean;
+  fiftyFifty: boolean;
+  freezeTimer: boolean;
+}
+
+export interface AnsweredQuestion {
+  id: number;
+  question: string;
+  correct: boolean;
+  topic: Topic;
+}
+
+export interface PlayerStats {
+  totalXP: number;
+  streak: number;
+  lastPlayedDate: string | null;
+  achievements: string[];
+}
+
+export interface MultiplayerState {
+  enabled: boolean;
+  playerNames: [string, string];
+  currentPlayer: 0 | 1;
+  playerScores: [number, number];
+  playerBlocks: [number, number];
+  playerMistakes: [number, number];
+}
+
 export interface GameState {
   phase: GamePhase;
   topic: Topic | null;
   gameDifficulty: GameDifficulty | null;
   blocks: Block[];
   currentQuestion: Question | null;
-  questionChoices: string[] | null;     // null = free-text mode
+  questionChoices: string[] | null;
   selectedBlock: Block | null;
   score: number;
   mistakes: number;
   blocksRemoved: number;
-  difficulty: Difficulty;               // adaptive question difficulty
+  difficulty: Difficulty;
   consecutiveCorrect: number;
   consecutiveWrong: number;
   hintUsed: boolean;
@@ -62,10 +100,20 @@ export interface GameState {
   usedQuestionIds: Set<number>;
   bestScore: number;
   shaking: boolean;
-  // from game difficulty config
   maxMistakes: number;
+  towerRows: number;
   blocksToWin: number;
   hintsAllowed: boolean;
   scoreMultiplier: number;
   toast: ToastData | null;
+  playerStats: PlayerStats;
+  xpEarned: number;
+  isDailyChallenge: boolean;
+  multiplayer: MultiplayerState;
+  // New features
+  blockHistory: AnsweredQuestion[];
+  powerUps: PowerUpState;
+  eliminatedChoices: string[];
+  hintUsedThisGame: boolean;
+  newAchievements: string[];
 }

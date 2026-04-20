@@ -1,21 +1,24 @@
 import { useEffect, useRef } from 'react';
 import type { Block } from '../types';
-import { TOWER_ROWS, BLOCKS_PER_ROW } from '../data/levels';
 
 interface Props {
   blocks: Block[];
+  towerRows: number;
   selectedBlockId: string | null;
   onBlockClick: (block: Block) => void;
   onAnimationEnd: (blockId: string) => void;
   shaking: boolean;
+  falling: boolean;
 }
 
 export default function JengaTower({
   blocks,
+  towerRows,
   selectedBlockId,
   onBlockClick,
   onAnimationEnd,
   shaking,
+  falling,
 }: Props) {
   const towerRef = useRef<HTMLDivElement>(null);
 
@@ -27,9 +30,9 @@ export default function JengaTower({
     }
   }, [shaking]);
 
-  // Build rows top → bottom for DOM (row 17 renders at top visually)
+  // Build rows top → bottom for DOM (top row renders first visually)
   const rows: Block[][] = [];
-  for (let r = TOWER_ROWS - 1; r >= 0; r--) {
+  for (let r = towerRows - 1; r >= 0; r--) {
     rows.push(
       blocks
         .filter(b => b.row === r)
@@ -39,9 +42,9 @@ export default function JengaTower({
 
   return (
     <div className="tower-wrapper">
-      <div className="tower" ref={towerRef}>
+      <div className={`tower ${falling ? 'tower-fall' : ''}`} ref={towerRef}>
         {rows.map((rowBlocks, idx) => {
-          const rowNum = TOWER_ROWS - 1 - idx;
+          const rowNum = towerRows - 1 - idx;
           const isAlternate = rowNum % 2 === 0;
           return (
             <div
